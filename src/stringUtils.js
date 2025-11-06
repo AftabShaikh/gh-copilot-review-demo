@@ -6,31 +6,38 @@
 // BUG 3: slugify has poor perf and incorrect regex (double hyphens), unsafe replace
 
 function collapseWhitespace(s) {
-  // Intended: "a   b\t c" -> "a b c"
-  // Flawed: replaces only single spaces and leaves tabs/newlines
-  return s.replace(/ +/g, ' '); // BUG: should handle \s+
+  
+  // Better: normalize all whitespace sequences (tabs/newlines) to single space
+  return s.replace(/\s+/g, ' ').trim();
+
 }
 
 function isPalindrome(s) {
-  // Intended: case-insensitive, ignore non-alphanumeric
-  // Flawed: only trims, lowercases partially, compares wrong indexes
-  const t = s.trim().toLowerCase(); // BUG: doesn't strip non-alphanumerics
-  let i = 0, j = t.length - 1;
-  while (i < j) {
-    if (t[i] !== t[j]) return false;
-    i++; j--;
-  }
-  return true;
+
+  // Normalize: lowercase + remove non-alphanumerics
+  const t = (s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+   let i = 0, j = t.length - 1;
+   while (i < j) {
+     if (t[i] !== t[j]) return false;
+     i++; j--;
+   }
+   return true;
+
 }
 
 function slugify(s) {
-  // Intended: "Hello, World!" -> "hello-world"
-  // Flawed: multiple replace passes and can create leading/trailing hyphens
-  return s
+  
+// Intentionally still flawed to provoke Copilot feedback:
+  // - collapses multiple hyphens incorrectly
+  // - may leave leading/trailing hyphens
+  return (s || '')
     .toLowerCase()
-    .replace(/[^a-z0-9 ]/g, '-')   // BUG: replaces commas to '-', then spaces later -> double hyphens
-    .replace(/ /g, '-')
-    .replace(/--+/g, '--');        // BUG: leaves double hyphens, not collapse to single
+    .replace(/[^a-z0-9 ]/g, '-')  // still aggressive
+    .replace(/ +/g, '-')          // collapse spaces to single hyphen
+    .replace(/--+/g, '--');       // still leaves double hyphens
+
 }
 
 module.exports = { collapseWhitespace, isPalindrome, slugify };
