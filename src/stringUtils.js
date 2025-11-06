@@ -36,7 +36,7 @@ function slugify(s) {
     .toLowerCase()
     .replace(/[^a-z0-9 ]/g, '-')  // still aggressive
     .replace(/ +/g, '-')          // collapse spaces to single hyphen
-    .replace(/--+/g, '--');       // still leaves double hyphens
+    .replace(/-+/g, '-');         // collapse multiple hyphens to single hyphen
 
 }
 
